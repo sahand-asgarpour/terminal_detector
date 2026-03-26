@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Container Terminal Detector &mdash; Documentation</title>
+    <style>
+        /* ───── Reset & base ───── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            color: #2c3e50;
+            background: #f9fafb;
+        }
+
+        /* ───── Sidebar navigation ───── */
+        nav.sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: #1e293b;
+            color: #cbd5e1;
+            overflow-y: auto;
+            padding: 30px 20px;
+            z-index: 100;
+        }
+
+        nav.sidebar h2 {
+            color: #f1f5f9;
+            font-size: 1.15rem;
+            margin-bottom: 20px;
+        }
+
+        nav.sidebar a {
+            display: block;
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 5px 0;
+            font-size: 0.9rem;
+            transition: color .2s;
+        }
+
+        nav.sidebar a:hover,
+        nav.sidebar a.active {
+            color: #38bdf8;
+        }
+
+        nav.sidebar .section-title {
+            margin-top: 18px;
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            border-top: 1px solid #334155;
+            padding-top: 12px;
+        }
+
+        /* ───── Main content ───── */
+        main {
+            margin-left: 280px;
+            padding: 50px 60px 80px;
+            max-width: 960px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #0f172a;
+            border-bottom: 3px solid #3b82f6;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            font-size: 1.55rem;
+            color: #1e3a5f;
+            margin-top: 50px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            color: #334155;
+            margin-top: 30px;
+            margin-bottom: 10px;
+        }
+
+        h4 {
+            font-size: 1.05rem;
+            color: #475569;
+            margin-top: 22px;
+            margin-bottom: 8px;
+        }
+
+        p {
+            margin-bottom: 14px;
+        }
+
+        ul,
+        ol {
+            margin: 10px 0 14px 28px;
+        }
+
+        li {
+            margin-bottom: 5px;
+        }
+
+        /* ───── Code blocks ───── */
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 18px 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            margin: 14px 0 20px;
+        }
+
+        code {
+            font-family: Consolas, "Courier New", monospace;
+            background: #e2e8f0;
+            color: #1e293b;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.88rem;
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        /* ───── Tables ───── */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0 22px;
+            font-size: 0.92rem;
+        }
+
+        th {
+            background: #1e3a5f;
+            color: #fff;
+            padding: 10px 14px;
+            text-align: left;
+        }
+
+        td {
+            padding: 9px 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:nth-child(even) td {
+            background: #f1f5f9;
+        }
+
+        /* ───── Info boxes ───── */
+        .note,
+        .tip,
+        .warning {
+            padding: 16px 20px;
+            border-radius: 6px;
+            margin: 16px 0 20px;
+            border-left: 5px solid;
+        }
+
+        .note {
+            background: #eff6ff;
+            border-color: #3b82f6;
+        }
+
+        .tip {
+            background: #f0fdf4;
+            border-color: #22c55e;
+        }
+
+        .warning {
+            background: #fef3c7;
+            border-color: #f59e0b;
+        }
+
+        .note strong,
+        .tip strong,
+        .warning strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* ───── Diagram box ───── */
+        .diagram {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 24px;
+            text-align: center;
+            margin: 18px 0;
+            font-size: 0.92rem;
+            color: #334155;
+        }
+
+        .diagram .arrow {
+            color: #3b82f6;
+            font-weight: 700;
+        }
+
+        .diagram .step-box {
+            display: inline-block;
+            padding: 8px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            background: #f8fafc;
+            margin: 5px;
+        }
+
+        /* ───── Back-to-top ───── */
+        .top-link {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 0.82rem;
+            color: #64748b;
+        }
+
+        .top-link:hover {
+            color: #3b82f6;
+        }
+        
+        /* Premium Enhancements */
+        body { font-family: 'Inter', -apple-system, system-ui, sans-serif; background: #fdfdfd; }
+        h1 { letter-spacing: -0.02em; font-weight: 800; }
+        .sidebar { background: #0f172a; border-right: 1px solid #e2e8f0; }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+    <nav class="sidebar">
+        <h2>Documentation</h2>
+
+        <div class="section-title">Overview</div>
+        <a href="#overview">Overview</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#installation">Installation</a>
+
+        <div class="section-title">Core Detection</div>
+        <a href="#core-concepts">Core Concepts</a>
+        <a href="#output-fields">Output Fields</a>
+        <a href="#visualization">Map Visualization</a>
+
+        <div class="section-title">Data Pipeline</div>
+        <a href="#pipeline-overview">Pipeline Overview</a>
+        <a href="#pipeline-cleaning">1. Cleaning</a>
+        <a href="#pipeline-enrichment">2. Enrichment & Modeling</a>
+        <a href="#crane-estimation">3. Crane Number Estimation</a>
+        <a href="#pipeline-merging">4. Merging</a>
+
+        <div class="section-title">Module Reference</div>
+        <a href="#mod-terminal-analyzer">terminal_analyzer</a>
+        <a href="#mod-osm-query">osm_query</a>
+        <a href="#mod-geometry-processor">geometry_processor</a>
+        <a href="#mod-preprocessing">preprocessing</a>
+        <a href="#mod-postprocessing">postprocessing</a>
+        <a href="#mod-calculate-cranes">calculate_cranes</a>
+        <a href="#helper-reference">Helper Functions Reference</a>
+
+        <div class="section-title">Additional</div>
+        <a href="model_building.html">Model Building Report</a>
+        <a href="#project-inventory">Project Inventory & File Guide</a>
+        <a href="#project-structure">Project Structure</a>
+        <a href="#dependencies">Dependencies</a>
+        <a href="#testing">Testing</a>
+        <a href="#limitations">Limitations</a>
+    </nav>
+
+    <!-- ═══════════════════ MAIN CONTENT ═══════════════════ -->
+    <main>
+
+        <!-- ────────────────── 1. OVERVIEW ────────────────── -->
+        <h1 id="overview">Container Terminal Detector</h1>
+
+        <p>
+            <strong>Container Terminal Detector</strong> is a comprehensive Python toolkit for identifying,
+            analyzing, and managing container terminal data. It combines automated detection from
+            <strong>OpenStreetMap (OSM)</strong> with a robust data processing pipeline for
+            cleaning, enriching, modeling, and merging terminal datasets.
+        </p>
+
+        <h2 id="how-it-works">How It Works (High-Level)</h2>
+        <div class="diagram">
+            <div class="step-box"><strong>User Input</strong><br>Bounding Box / Node Geodata (GeoJSON / GPKG)</div>
+            <br><span class="arrow">&darr;</span><br>
+            <div class="step-box"><strong>Core Detection</strong><br>Fetch OSM &rarr; Classify Mode</div>
+            <br><span class="arrow">&darr;</span><br>
+            <div class="step-box"><strong>Cleaning</strong><br>Standardise Attributes</div>
+            <br><span class="arrow">&darr;</span><br>
+            <div class="step-box"><strong>Enrichment</strong><br>Load Nodes &rarr; Match OSM Polygon &rarr; Fallback
+                &rarr; Infra Analysis &rarr; Predict Cranes</div>
+            <br><span class="arrow">&darr;</span><br>
+            <div class="step-box"><strong>Merging</strong><br>Cluster Close Nodes</div>
+        </div>
+
+        <a href="#overview" class="top-link">Back to top &uarr;</a>
+
+        <!-- ────────────────── INSTALLATION ────────────────── -->
+        <h2 id="installation">Installation</h2>
+        <pre><code>pip install -r requirements.txt</code></pre>
+        <p>Dependencies include <code>geopandas</code>, <code>shapely</code>, <code>folium</code>, <code>pandas</code>,
+            <code>numpy</code>, <code>scikit-learn</code> (for modeling), and <code>scipy</code>.
+        </p>
+
+        <a href="#overview" class="top-link">Back to top &uarr;</a>
+
+        <!-- ════════════════════════════════════════════════ -->
+        <!--              CORE DETECTION                    -->
+        <!-- ════════════════════════════════════════════════ -->
+        <h1 style="margin-top:60px; border-color:#22c55e;" id="core-concepts">Core Detection</h1>
+        <p>
+            The core module identifies terminals within a bounding box.
+            See <code>terminal_detector.TerminalAnalyzer</code>.
+        </p>
+
+        <div class="tip">
+            <strong>How to Run</strong>
+            <pre><code>python examples/detect_terminals_example.py</code></pre>
+            <p style="margin-top:8px; font-size:0.9em"><em>Note:</em> Requires coordinate bounding box and internet
+                access for Overpass API.</p>
+        </div>
+
+        <h2 id="bounding-box">Bounding Box</h2>
+        <p>Defined as <code>(min_lat, min_lon, max_lat, max_lon)</code>. Optimised for areas ~50 km&sup2;.</p>
+
+        <h2 id="buffer-boundary-clip">Buffer &rarr; Boundary &rarr; Clip Technique</h2>
+        <p>
+            Measures crane placement potential by intersecting terminal boundaries with waterways and railways.
+            Segments &lt; 50m are discarded as noise.
+        </p>
+
+        <h2 id="visualization">Map Visualization</h2>
+        <p>Interactive Folium maps show terminals colour-coded by serving mode:</p>
+        <ul>
+            <li style="color:#2196F3"><strong>Water (Blue)</strong></li>
+            <li style="color:#FF9800"><strong>Rail (Orange)</strong></li>
+            <li style="color:#9C27B0"><strong>Multi-modal (Purple)</strong></li>
+        </ul>
+
+        <a href="#overview" class="top-link">Back to top &uarr;</a>
+
+        <!-- ════════════════════════════════════════════════ -->
+        <!--              DATA PIPELINE                     -->
+        <!-- ════════════════════════════════════════════════ -->
+        <h1 style="margin-top:60px; border-color:#3b82f6;" id="pipeline-overview">Advanced Data Pipeline</h1>
+        <p>
+            Beyond basic detection, the project offers a complete workflow to process raw terminal datasets.
+        </p>
+
+        <!-- ────────────────── 1. CLEANING ────────────────── -->
+        <h2 id="pipeline-cleaning">1. Cleaning Protocol</h2>
+        <p>
+            <strong>Script:</strong> <code>preprocessing/clean_terminals.py</code><br>
+            <strong>Example:</strong> <code>examples/clean_terminals_example.py</code>
+        </p>
+
+        <div class="tip">
+            <strong>How to Run</strong>
+            <pre><code>python examples/clean_terminals_example.py</code></pre>
+        </div>
+
+        <h3>Objective</h3>
+        <p>Standardises inconsistent attributes from disparate data sources (e.g. ETIS, national datasets) into a
+            unified schema.</p>
+
+        <h3>Key Operations</h3>
+        <ul>
+            <li><strong>Name Resolution:</strong> Unifies <code>terminal_name</code>, <code>terminal</code>, and
+                <code>name</code> properties.
+            </li>
+            <li><strong>Service Networks:</strong> Normalises mode strings (e.g. "rail;road;waterwa" &rarr;
+                "rail;road;waterway") and derives them from <code>Typ</code> or connectivity flags.</li>
+            <li><strong>Capacity Calculation:</strong>
+                <ul>
+                    <li>Derives <strong>TEU/hour</strong> from annual capacity (using effective operating hours).</li>
+                    <li>Derives <strong>Tonnes/hour</strong> from crane counts or TEU capacity.</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>Important Default Values</h3>
+        <table>
+            <tr>
+                <th>Reference</th>
+                <th>Value</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>MIN_MOVE_CRANE_PER_HR</code></td>
+                <td>30.0</td>
+                <td>Minimum moves per crane/hour</td>
+            </tr>
+            <tr>
+                <td><code>MOVE_UNIT_TEU</code></td>
+                <td>1.75</td>
+                <td>TEU per crane move</td>
+            </tr>
+            <tr>
+                <td><code>CAP_PER_CRANE_TON_PER_HR</code></td>
+                <td>470.0</td>
+                <td>Handling capacity in tonnes/crane/hour</td>
+            </tr>
+        </table>
+
+        <a href="#overview" class="top-link">Back to top &uarr;</a>
+
+        <!-- ────────────────── CAPACITY CALCULATION ────────────────── -->
+        <h2 id="pipeline-capacity">Capacity Calculation</h2>
+        <p>
+            <strong>Scripts:</strong> <code>preprocessing/capacity_estimation.py</code>,
+            <code>preprocessing/apply_capacity_logic.py</code>
+        </p>
+
+        <div class="tip">
+            <strong>How to Run</strong>
+            <pre><code># Apply capacity estimation logic to an existing GeoJSON
+python preprocessing/apply_capacity_logic.py input.geojson [output.geojson]</code></pre>
+        </div>
+
+        <h3>Objective</h3>
+        <p>Estimate the throughput potential of a terminal based on its physical assets (cranes) and operating
+            parameters.</p>
+
+        <h3>Logic & Formulas</h3>
+        <p>The system calculates hourly capacities using the following logic:</p>
+        <ul>
+            <li><strong>TEU per Hour:</strong> <code>Cranes × MIN_MOVE_CRANE_PER_HR × MOVE_UNIT_TEU</code></li>
+            <li><strong>Tonnes per Hour:</strong> <code>Cranes × CAP_PER_CRANE_TON_PER_HR</code></li>
+        </ul>
+
+        <h3>Default Constants</h3>
+        <table>
+            <tr>
+                <th>Constant</th>
+                <th>Value</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>MIN_MOVE_CRANE_PER_HR</code></td>
+                <td>30.0</td>
+                <td>Minimum moves per crane per hour.</td>
+            </tr>
+            <tr>
+                <td><code>MOVE_UNIT_TEU</code></td>
+                <td>1.75</td>
+                <td>Conversion factor from moves to TEU.</td>
+            </tr>
+            <tr>
+                <td><code>CAP_PER_CRANE_TON_PER_HR</code></td>
+                <td>470.0</td>
+                <td>Handling capacity in tonnes per crane per hour.</td>
+            </tr>
+        </table>
+
+        <!-- ────────────────── 2. ENRICHMENT & MODELING ────────────────── -->
+        <h2 id="pipeline-enrichment">2. Enrichment &amp; Modeling</h2>
+        <p>
+            <strong>Scripts:</strong> <code>preprocessing/enrich_terminals.py</code>,
+            <code>preprocessing/enrichment_utils.py</code>,
+            <code>preprocessing/model_building.py</code><br>
+            <strong>Examples:</strong> <code>examples/enrich_terminals_example.py</code>,
+            <code>examples/enrich_from_nodes_example.py</code>
+        </p>
+
+        <div class="tip">
+            <strong>How to Run</strong>
+            <pre><code># 1. Full Pipeline (Python IDE - Fast Bulk Data)
+python examples/enrich_terminals_example.py
+
+# 2. CLI: Advanced Region-wide Bulk Enrichment (Highly Recommended)
+python preprocessing/enrich_terminals.py input.geojson output.geojson \
+    --polygons cached_polys.geojson \
+    --bulk --bulk-cache "model_runs/basgoed_bulk_osm.gpkg" \
+    --crane-col "cranes" --capacity-col "capacity_teu" \
+    --missing-only
+
+# 3. CLI: Legacy Per-Terminal Enrichment
+python preprocessing/enrich_terminals.py input.geojson output.geojson --polygons cached_polys.geojson
+            </code></pre>
+        </div>
+
+        <div class="note">
+            <strong>Zero-API Bulk Download Architecture</strong>
+            <p>
+                When using the <code>--bulk</code> flag, the pipeline will query Overpass API <strong>only three
+                    times</strong> to download massive regional datasets for all Industrial, Waterway, and Railway
+                polygons across the entire input bounding box. By saving this to a local <code>.gpkg</code>, subsequent
+                runs filter geometries locally via rapid Geopandas overlaps (eliminating 429 Rate Limits and reducing
+                minutes of execution to seconds).
+            </p>
+        </div>
+
+        <h3>Objective</h3>
+        <p>
+            Augments terminal points with physical OSM data (polygons, areas, infrastructure lengths)
+            and uses Machine Learning to estimate capacities and crane counts.
+        </p>
+
+        <h3>Workflow & Assumptions</h3>
+        <ol>
+            <li><strong>Input Loading:</strong> Auto-detects GPKG or GeoJSON formats. Variables mapped dynamically via
+                <code>--crane-col</code> and <code>--capacity-col</code>.</li>
+            <li><strong>Polygon Matching:</strong> Assigns the nearest enclosing industrial polygon from the Bulk Cache.
+                If a point falls purely inside an industrial boundary, it is immediately selected.</li>
+            <li><strong>Infrastructure Intersections (Quays & Rails):</strong>
+                <p style="margin-top: 5px;">We apply unified linear extraction: The script measures infrastructure
+                    tracks that fall <strong>strictly inside</strong> the terminal polygon, and also unions tracks that
+                    overlap with the exterior boundary (buffered by 15m). Segments under <strong>50m</strong> are discarded as noise.</p>
+            </li>
+            <li><strong>Data Imputation (Advanced):</strong> 
+                <p style="margin-top: 5px;">Predicts crane counts and yearly capacities using Linear and Polynomial regressions. 
+                    Models are trained at both <strong>Global</strong> (all-terminal) and <strong>Service Group</strong> levels 
+                    to ensure maximum stability vs specificity. See the <a href="model_building.html">Model Building Report</a> for metrics.</p>
+            </li>
+        </ol>
+
+        <h3>Outputs Schema Updates</h3>
+        <ul>
+            <li><strong>terminal_characteristics_inferred:</strong> <code>1</code> if polygon/lengths were fetched from
+                OSM, <code>0</code> if untouched.</li>
+            <li><strong>crane_estimated:</strong> <code>1</code> if cranes were predicted via model, <code>0</code> if
+                inherently known.</li>
+            <li><strong>capacity_estimated:</strong> <code>1</code> if capacity was inferred from predicted cranes,
+                <code>0</code> if inherently known.</li>
+            <li><strong>Enriched Files:</strong> <code>container_terminals_basgoed_enriched.geojson</code> (terminals)
+                and <code>osm_polygons.geojson</code> (geometries).</li>
+        </ul>
+
+        <a href="#overview" class="top-link">Back to top &uarr;</a>
+
+        <h1 style="margin-top:60px; border-color:#ef4444;" id="crane-estimation">3. Crane Number Estimation</h1>
+        <p>
+            For terminals where crane counts or capacities are missing, the pipeline uses a predictive regression model 
+            trained on known terminal infrastructure features.
+        </p>
+
+        <div class="note">
+            <strong>Best Performing Model: Global Detailed Internal Linear (No Log)</strong>
+            <p>
+                The highest accuracy for large-scale ports (Rhine-Rotterdam R²: 0.820) is achieved using a non-log linear 
+                model that considers <strong>Terminal Area</strong>, <strong>Waterway Length</strong>, and 
+                <strong>Internal Rail Length</strong>.
+            </p>
+        </div>
+
+        <h3>Model Parameters & Coefficients</h3>
+        <table>
+            <tr>
+                <th>Dataset</th>
+                <th>Intercept</th>
+                <th>Area Coef</th>
+                <th>Waterway Coef</th>
+                <th>Rail Internal Coef</th>
+            </tr>
+            <tr>
+                <td><strong>Rhine-Rotterdam</strong></td>
+                <td>2.4993</td>
+                <td>1.0978e-05</td>
+                <td>2.2840e-05</td>
+                <td>-5.4506e-03</td>
+            </tr>
+            <tr>
+                <td><strong>Basgoed</strong></td>
+                <td>4.4561</td>
+                <td>1.1001e-03</td>
+                <td>1.7387e-03</td>
+                <td>-5.6069e-03</td>
+            </tr>
+        </table>
+
+        <h3>Inference Execution</h3>
+        <p>The script <code>model_building/apply_crane_model.py</code> performs high-speed bulk estimation.
+           Estimation is only triggered for terminals where <strong>all</strong> target metrics (cranes and capacity) 
+           are either missing, null, or zero.
+        </p>
+        <pre><code>from model_building.apply_crane_model import process_region_bulk
+
+# Example: Rhine-Rotterdam Estimation
+# Criteria: 'cranes', 'capacity_teu_per_year', AND 'terminal_cap_teu_per_hr' must all be 0/null
+process_region_bulk(
+    point_file='model_runs/rhine_terminals.geojson',
+    gpkg_file='model_runs/rhine_bulk_osm.gpkg',
+    target_check_cols=['cranes', 'capacity_teu_per_year', 'terminal_cap_teu_per_hr'],
+    region_name='Rhine',
+    model_coeffs={'intercept': 2.4993, 'coef_area': 1.0978e-05, ...}
+)</code></pre>
+
+        <a href="#overview" class="top-link">Back to top &uarr;</a>
+
+        <!-- ────────────────── 3. MERGING ────────────────── -->
+        <h2 id="pipeline-merging">4. Merging (Clustering)</h2>
+        <p>
+            <strong>Script:</strong> <code>postprocessing/merge_terminals.py</code><br>
+            <strong>Example:</strong> <code>examples/merge_terminals_example.py</code>
+        </p>
+
+        <div class="tip">
+            <strong>How to Run</strong>
+            <pre><code>python -m postprocessing.merge_terminals input.geojson output.geojson --buffer 1.5</code></pre>
+        </div>
+
+        <h3>Objective</h3>
+        <p>Consolidates duplicate or split terminal nodes representing the same facility based on spatial proximity and
+            functional similarity.</p>
+
+        <h3>Logic</h3>
+        <ul>
+            <li><strong>Clustering Algorithm:</strong> DBSCAN (Density-Based Spatial Clustering of Applications with
+                Noise).</li>
+            <li><strong>Metric:</strong> Haversine distance (Earth curvature aware).</li>
+            <li><strong>Condition:</strong> Nodes must have identical <strong>Service Networks</strong> (e.g. both
+                "rail;road") to merge.</li>
+            <li><strong>Aggregation Strategy:</strong>
+                <ul>
+                    <li><strong>Sum:</strong> Cranes, Areas, Capacities (e.g., two small yards become one large
+                        terminal).</li>
+                    <li><strong>Average:</strong> Operating hours, Service frequency.</li>
+                    <li><strong>Concatenate:</strong> Names and OSM IDs (semicolon-separated).</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>Key Parameters</h3>
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Default</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>buffer_dist_km</code></td>
+                <td>1.5 km</td>
+                <td>Maximum distance between nodes to consider them part of the same cluster.</td>
+            </tr>
+        </table>
+
+        <a href="#overview" class="top-link">Back to top &uarr;</a>
+
+        <!-- ════════════════════════════════════════════════ -->
+        <!--              MODULE REFERENCE                  -->
+        <!-- ════════════════════════════════════════════════ -->
+        <h1 style="margin-top:60px; border-color:#f59e0b;" id="module-reference">Module Reference</h1>
+
+        <h2 id="mod-preprocessing">preprocessing</h2>
+        <p style="font-size: 0.9em; color: #64748b; margin-top: -10px;">Run using
+            <code>python -m preprocessing.[module_name]</code>
+        </p>
+
+        <h3><code>clean_terminals.py</code></h3>
+        <table>
+            <tr>
+                <th>Function</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>process_geojson(input, output)</code></td>
+                <td>Main entry point. Loads raw JSON, normalises attributes, and writes cleaned JSON.</td>
+            </tr>
+            <tr>
+                <td><code>_resolve_service_networks(props)</code></td>
+                <td>Infers networks from 'modes', 'Typ', or connectivity flags.</td>
+            </tr>
+        </table>
+
+        <h3><code>enrichment_utils.py</code></h3>
+        <table>
+            <tr>
+                <th>Function</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>load_terminal_nodes(path)</code></td>
+                <td>Load terminal nodes from GPKG/GeoJSON, validate point geometries, reproject to WGS84, return feature
+                    dicts.</td>
+            </tr>
+            <tr>
+                <td><code>_build_enclosing_polygon_query(lat, lon, radius_m)</code></td>
+                <td>Build Overpass fallback query for enclosing polygons (industrial/port/harbour/commercial).</td>
+            </tr>
+            <tr>
+                <td><code>_fetch_terminal_polygon(lat, lon, ...)</code></td>
+                <td>Fetch best OSM polygon: cache &rarr; tag-filtered query &rarr; enclosing polygon fallback.</td>
+            </tr>
+            <tr>
+                <td><code>_analyse_infrastructure(terminal_gdf, lat, lon)</code></td>
+                <td>Compute quay and rail intersection lengths for a terminal polygon.</td>
+            </tr>
+        </table>
+
+        <h3><code>enrich_terminals.py</code></h3>
+        <table>
+            <tr>
+                <th>Function</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>process_terminals(...)</code></td>
+                <td>Orchestrates enrichment: auto-detect input format &rarr; load caches &rarr; enrich &rarr; model
+                    &rarr; output.</td>
+            </tr>
+            <tr>
+                <td><code>_load_input_features(input_path)</code></td>
+                <td>Auto-detect GPKG/GeoJSON input and convert to feature dicts.</td>
+            </tr>
+            <tr>
+                <td><code>_enrich_single_terminal(...)</code></td>
+                <td>Enrich one terminal: match polygon &rarr; compute infra &rarr; quality flags.</td>
+            </tr>
+            <tr>
+                <td><code>_run_model_prediction(df, model_results)</code></td>
+                <td>Apply best crane-prediction model to terminals missing crane data.</td>
+            </tr>
+        </table>
+
+        <h3><code>model_building.py</code></h3>
+        <table>
+            <tr>
+                <th>Function</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>perform_targeted_enrichment(df, features_to_enrich, polygon_file, cache_path)</code></td>
+                <td>Orchestrates enrichment of training terminals (cranes &gt; 0) with OSM infrastructure data.
+                    Delegates to helper functions below.</td>
+            </tr>
+            <tr>
+                <td><code>build_and_evaluate_models(df, output_dir, feature_cols)</code></td>
+                <td>Trains Linear and Polynomial regression models, exports metrics JSON and comparison plots. Delegates
+                    to helper functions below.</td>
+            </tr>
+        </table>
+
+        <h2 id="mod-postprocessing">postprocessing</h2>
+        <p style="font-size: 0.9em; color: #64748b; margin-top: -10px;">Run using
+            <code>python -m postprocessing.[module_name]</code>
+        </p>
+
+        <h3><code>merge_terminals.py</code></h3>
+        <table>
+            <tr>
+                <th>Function</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>merge_terminals(input, output, buffer_dist_km)</code></td>
+                <td>Orchestrates iterative DBSCAN-based merging of terminal nodes. Convergence determined when no more
+                    merges occur. Delegates to helper functions below.</td>
+            </tr>
+        </table>
+
+        <h2 id="mod-terminal-analyzer">terminal_detector</h2>
+        <p>The core detection package. Import in Python script:</p>
+        <pre><code class="language-python">from terminal_detector import TerminalAnalyzer</code></pre>
+        <table>
+            <tr>
+                <th>Module</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>terminal_analyzer.py</code></td>
+                <td>Orchestration class <code>TerminalAnalyzer</code>.</td>
+            </tr>
+            <tr>
+                <td><code>osm_query.py</code></td>
+                <td>Overpass API interaction.</td>
+            </tr>
+            <tr>
+                <td><code>geometry_processor.py</code></td>
+                <td>Geospatial intersection logic.</td>
+            </tr>
+            <tr>
+                <td><code>visualizer.py</code></td>
+                <td>Folium map generation.</td>
+            </tr>
+        </table>
+
+        <h2 id="mod-calculate-cranes">calculate_cranes</h2>
+        <p style="font-size: 0.9em; color: #64748b; margin-top: -10px;">Run using
+            <code>python calculate_cranes.py</code>
+        </p>
+
+        <h3><code>calculate_cranes.py</code></h3>
+        <table>
+            <tr>
+                <th>Function</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>calculate_cranes_expanded()</code></td>
+                <td>Runs the full crane-estimation pipeline: loads data, fits models, generates plot, and saves HTML
+                    report. Delegates to helper functions below.</td>
+            </tr>
+        </table>
+
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <!--        HELPER FUNCTIONS REFERENCE                        -->
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <h1 style="margin-top:60px; border-color:#8b5cf6;" id="helper-reference">Helper Functions Reference</h1>
+
+        <p>
+            The following internal helper functions were extracted from larger functions
+            to improve readability, debuggability, and code reuse.
+            They are prefixed with <code>_</code> to indicate they are not part of the public API.
+        </p>
+
+        <!-- model_building.py helpers -->
+        <h2>model_building.py &mdash; Helpers</h2>
+
+        <h3>Enrichment Helpers <small>(used by <code>perform_targeted_enrichment</code>)</small></h3>
+        <table>
+            <tr>
+                <th>Helper</th>
+                <th>Objective</th>
+                <th>Output</th>
+            </tr>
+            <tr>
+                <td><code>_load_cached_geodataframe(path, label)</code></td>
+                <td>Load a GeoDataFrame from disk if the file exists. Reused for both polygon cache and enrichment cache
+                    loading.</td>
+                <td><code>gpd.GeoDataFrame | None</code></td>
+            </tr>
+            <tr>
+                <td><code>_try_fill_from_cache(df, idx, row, features, cached_row)</code></td>
+                <td>Attempt to fill missing feature values from a previously-enriched row, avoiding unnecessary API
+                    calls.</td>
+                <td><code>bool</code> &mdash; True if any feature still needs enrichment via API.</td>
+            </tr>
+            <tr>
+                <td><code>_enrich_single_terminal(df, idx, row, cached_gdf)</code></td>
+                <td>Fetch the OSM polygon and infrastructure stats for one terminal and update the DataFrame in-place.
+                </td>
+                <td><code>None</code> &mdash; modifies <code>df</code> in-place.</td>
+            </tr>
+            <tr>
+                <td><code>_save_cache(df, cache_path)</code></td>
+                <td>Persist the enriched GeoDataFrame to a GeoJSON file. No-op if <code>cache_path</code> is None.</td>
+                <td><code>None</code> &mdash; writes file to disk.</td>
+            </tr>
+        </table>
+
+        <h3>Modeling Helpers <small>(used by <code>build_and_evaluate_models</code>)</small></h3>
+        <table>
+            <tr>
+                <th>Helper</th>
+                <th>Objective</th>
+                <th>Output</th>
+            </tr>
+            <tr>
+                <td><code>_generate_subfolder_name(feature_cols)</code></td>
+                <td>Map feature column names to short codes to create a folder-friendly name (e.g.
+                    <code>quay_rail</code>).
+                </td>
+                <td><code>str</code></td>
+            </tr>
+            <tr>
+                <td><code>_prepare_training_data(df, feature_cols)</code></td>
+                <td>Filter rows with cranes&gt;0, ensure required columns exist, fill NaN infrastructure with 0,
+                    validate minimum sample count.</td>
+                <td><code>tuple[GeoDataFrame, list[str]] | None</code></td>
+            </tr>
+            <tr>
+                <td><code>_fit_models(X, y)</code></td>
+                <td>Train Linear and Polynomial (degree 2) regression models on the feature matrix and target.</td>
+                <td><code>tuple[dict, dict, dict]</code> &mdash; (R&sup2; scores, fitted models, predictions).</td>
+            </tr>
+            <tr>
+                <td><code>_export_metrics(results, fitted_models, preds, y, feature_cols, output_dir, sub_output_dir)</code>
+                </td>
+                <td>Serialize model metrics (R&sup2;, MAE, MSE, coefficients) to JSON and save to both output
+                    directories.</td>
+                <td><code>dict</code> &mdash; serializable metrics dictionary.</td>
+            </tr>
+            <tr>
+                <td><code>_plot_model_comparison(results, preds, y, output_dir, sub_output_dir)</code></td>
+                <td>Generate and save an actual-vs-predicted scatter plot for each model.</td>
+                <td><code>None</code> &mdash; saves <code>model_comparison.png</code> to both directories.</td>
+            </tr>
+        </table>
+
+        <!-- merge_terminals.py helpers -->
+        <h2>merge_terminals.py &mdash; Helpers</h2>
+
+        <h3>Merging Helpers <small>(used by <code>merge_terminals</code>)</small></h3>
+        <table>
+            <tr>
+                <th>Helper</th>
+                <th>Objective</th>
+                <th>Output</th>
+            </tr>
+            <tr>
+                <td><code>_compute_global_averages(features)</code></td>
+                <td>Calculate global-average fallbacks for averaging attributes (open_hours, service frequencies, etc.).
+                </td>
+                <td><code>dict[str, float | None]</code></td>
+            </tr>
+            <tr>
+                <td><code>_initialise_working_features(features)</code></td>
+                <td>Wrap raw GeoJSON features into working dicts with <code>geometry</code>, <code>net_tuple</code>, and
+                    <code>base_features</code> for the iterative loop.
+                </td>
+                <td><code>list[dict]</code></td>
+            </tr>
+            <tr>
+                <td><code>_cluster_and_merge_iteration(current_features, buffer_dist_km)</code></td>
+                <td>Run one DBSCAN-based clustering iteration: group by service network, cluster within groups, merge
+                    multi-node clusters into centroid nodes.</td>
+                <td><code>tuple[list[dict], bool]</code> &mdash; (updated features, whether any merging occurred).</td>
+            </tr>
+            <tr>
+                <td><code>_is_empty(val)</code></td>
+                <td>Check if a value is considered empty (None, NaN, 0, or empty string). Used in property aggregation.
+                </td>
+                <td><code>bool</code></td>
+            </tr>
+            <tr>
+                <td><code>_normalize_service_networks(networks_str)</code></td>
+                <td>Normalize service networks string for grouping: lowercase, sorted, exclude "sea".</td>
+                <td><code>tuple[str, ...]</code></td>
+            </tr>
+            <tr>
+                <td><code>_aggregate_properties(base_features, global_averages)</code></td>
+                <td>Perform final property aggregation for a cluster: sum capacities, average operating params,
+                    concatenate names and OSM IDs.</td>
+                <td><code>dict</code> &mdash; merged property dictionary.</td>
+            </tr>
+        </table>
+
+        <!-- calculate_cranes.py helpers -->
+        <h2>calculate_cranes.py &mdash; Helpers</h2>
+
+        <h3>Analysis Helpers <small>(used by <code>calculate_cranes_expanded</code>)</small></h3>
+        <table>
+            <tr>
+                <th>Helper</th>
+                <th>Objective</th>
+                <th>Output</th>
+            </tr>
+            <tr>
+                <td><code>_get_terminal_data()</code></td>
+                <td>Return the hardcoded 14-terminal dataset for the Port of Rotterdam (quay length &amp; crane count).
+                </td>
+                <td><code>dict[str, tuple[int, int]]</code></td>
+            </tr>
+            <tr>
+                <td><code>_fit_linear_model(X, y)</code></td>
+                <td>Fit a linear regression model and compute R&sup2;, equation string, and predictions.</td>
+                <td><code>dict</code> with keys: model, r2, equation, predictions.</td>
+            </tr>
+            <tr>
+                <td><code>_fit_polynomial_model(X, y, degree)</code></td>
+                <td>Fit a polynomial regression model of the given degree and compute R&sup2;, equation string, and
+                    predictions.</td>
+                <td><code>dict</code> with keys: model, poly, r2, equation, predictions.</td>
+            </tr>
+            <tr>
+                <td><code>_create_regression_plot(X, y, names, lin_info, poly_info)</code></td>
+                <td>Create a scatter plot with linear and polynomial fit lines, annotated with terminal names.</td>
+                <td><code>str</code> &mdash; base64-encoded PNG image.</td>
+            </tr>
+            <tr>
+                <td><code>_generate_html_report(names, X, y, lin_info, poly_info, plot_b64, output_dir)</code></td>
+                <td>Build and save an HTML report summarising the regression analysis with model equations, plot, and
+                    data table.</td>
+                <td><code>str</code> &mdash; absolute path to saved HTML report file.</td>
+            </tr>
+        </table>
+
+        <a href="#overview" class="top-link">Back to top &uarr;</a>
+
+
+        <h2 id="crane-estimation-results">Final Estimation Results (v2)</h2>
+        <p>The following table summarizes the results of the final enrichment and inference run, including the new <strong>Sanity Filter</strong> for quality control.</p>
+        <table>
+            <tr>
+                <th>Dataset</th>
+                <th>Triggered</th>
+                <th>Valid Results</th>
+                <th>Exclusions</th>
+                <th>Reasoning</th>
+            </tr>
+            <tr>
+                <td><strong>Basgoed</strong></td>
+                <td>94 (Capacity)</td>
+                <td>94</td>
+                <td>0</td>
+                <td>Predicted Mean: 7.4M TEU (Absurd)</td>
+            </tr>
+            <tr>
+                <td><strong>Rhine-Rotterdam</strong></td>
+                <td>119 (Cranes)</td>
+                <td>77</td>
+                <td>42</td>
+                <td>41 Negative, 1 Outlier (>34)</td>
+            </tr>
+        </table>
+        <blockquote>
+            [!WARNING]
+            <strong>Basgoed Discovery & Final Recommendation</strong>:
+            <ol>
+                <li><strong>Attempt 1 (Cranes)</strong>: Initially applied the Rhine-Rotterdam crane model to Basgoed. <strong>FAILED</strong> sanity check (inconsistent results).</li>
+                <li><strong>Attempt 2 (Capacity)</strong>: Switched to the Basgoed Global Capacity Model (Linear No-Log). <strong>FAILED</strong> sanity check (Predicted 7.4M TEU vs 108k Ground Truth).</li>
+                <li><strong>Final Status</strong>: Both models are <strong>prohibited for Basgoed production</strong>. The scale mismatch between OSM industrial polygons and actual terminal boundaries leads to extreme over-estimation.</li>
+            </ol>
+        </blockquote>
+
+        <h2 id="enrichment-workflow">Terminal Enrichment & Inference Workflow</h2>
+        <p>This automated workflow ensures every terminal point is enriched with its physical characteristics before crane estimation:</p>
+        <ol>
+            <li><strong>Bulk Matching</strong>: Points are spatially joined to the nearest OSM polygon within a 1.5km radius. Polygons are retrieved using inclusive tags (<code>industrial=port</code>, <code>harbour</code>, <code>landuse=industrial</code>).</li>
+            <li><strong>Infrastructure Intersection</strong>: Matched polygons are intersected with OSM <code>waterway</code> and <code>railway</code> polyline layers to calculate quay and internal rail lengths.</li>
+            <li><strong>Missingness Check</strong>: The script identifies terminals where <em>all</em> key metrics (cranes, capacity) are missing or zero.</li>
+            <li><strong>Linear Inference</strong>: For targeted terminals, the 0.820 R&sup2; model is applied using the enriched features:
+                <code>Cranes = Intercept + (c1 * Area) + (c2 * Waterway) + (c3 * Rail)</code>.
+            </li>
+            <li><strong>Data Synchronization</strong>: The enriched features are synchronized back into regional column names (e.g., <code>terminal_area</code>, <code>waterway_length</code>) for downstream use.</li>
+        </ol>
+
+        <h1 style="margin-top:60px; border-color:#64748b;" id="project-structure">Additional Information</h1>
+
+        <h2 id="pipeline-commands">Pipeline Execution Commands</h2>
+        <p>To replicate the model building or perform fresh infrastructure enrichments, run the following commands from the project root:</p>
+        
+        <h4>1. Targeted Terminal Enrichment</h4>
+        <pre><code>python -m preprocessing.model_building data/input.geojson --enrich --output-dir models/output/ --target-col capacity_teu</code></pre>
+        
+        <h4>2. Model Generation (Capacity / Cranes)</h4>
+        <pre><code># Basgoed (Hourly Capacity)
+python -m preprocessing.model_building model_building/basgoed/basgoed_yearly_enriched_v3.geojson --output-dir model_building/basgoed/ --target-col capacity_teu --convert-input-capacity
+
+# Rhine-Rotterdam (Crane Count)
+python -m preprocessing.model_building model_building/rhine/enriched_training_data.geojson --output-dir model_building/rhine/ --target-col cranes</code></pre>
+
+        <h2 id="project-inventory">Project Inventory (Exhaustive File Guide)</h2>
+        <p>This guide provides a comprehensive list of all key directories, scripts, and data files within the project, including temporary utility scripts and regional datasets.</p>
+        
+        <h3>1. Core Logic & Scripts (<code>/</code> and <code>preprocessing/</code>)</h3>
+        <table>
+            <tr><th>Path</th><th>Purpose</th></tr>
+            <tr><td><code>preprocessing/enrichment_utils.py</code></td><td>Core logic for fetching OSM polygons, measuring waterway/rail lengths, and bulk GPKG analysis.</td></tr>
+            <tr><td><code>preprocessing/model_building.py</code></td><td>Training script for Linear/Polynomial models. Generates metrics JSON and HTML reports.</td></tr>
+            <tr><td><code>preprocessing/clean_terminals.py</code></td><td>Normalization of raw terminal attributes (TEU, service networks, names).</td></tr>
+            <tr><td><code>model_building/apply_crane_model.py</code></td><td>High-speed bulk inference script using offline GPKG spatial intersections.</td></tr>
+            <tr><td><code>re_enrich_basgoed_v3.py</code></td><td>High-resolution targeted enrichment script for Basgoed rail/waterway refinement.</td></tr>
+        </table>
+
+        <h3>2. Regional Result Directories</h3>
+        <table>
+            <tr><th>Directory</th><th>Contents</th></tr>
+            <tr><td><code>model_building/basgoed/</code></td><td><strong>Enriched GeoJSON</strong> (v3), <strong>Model Metrics</strong> (all_models_metrics.json), and training plots for Basgoed.</td></tr>
+            <tr><td><code>model_building/rhine/</code></td><td><strong>Enriched GeoJSON</strong>, <strong>Model Metrics</strong>, and training plots for Rhine-Rotterdam.</td></tr>
+            <tr><td><code>model_runs/bup/</code></td><td><strong>Bulk OSM Caches</strong> (.gpkg) for Basgoed and Rhine regions to avoid Overpass API rate limits.</td></tr>
+        </table>
+
+        <h3>3. Significant Data Files</h3>
+        <ul>
+            <li><code>basgoed_yearly_enriched_v3.geojson</code>: The latest refined training set for Basgoed (Internal Rail only).</li>
+            <li><code>rhine_rotterdam_bulk_known_42.gpkg</code>: Bulk infrastructure download for the Rhine region.</li>
+            <li><code>all_models_metrics.json</code>: Comprehensive export of R², coefficients, and intercepts for all service groups.</li>
+        </ul>
+
+        <h3>4. Analysis Helpers (<code>analysis_helpers/</code>)</h3>
+        <p>This directory contains useful workflow scripts for specific use cases and analysis:</p>
+        <table>
+            <tr><th>Path</th><th>Purpose</th></tr>
+            <tr><td><code>audit_matches.py</code></td><td>Audits terminal matches between empirical ground truth data and OSM derived terminals.</td></tr>
+            <tr><td><code>benchmark_infra.py</code></td><td>Compares actual known infrastructure against OSM estimations (quay length, cranes, area).</td></tr>
+            <tr><td><code>calculate_cranes.py</code></td><td>Fits regression models to predict crane numbers and generates an HTML report.</td></tr>
+            <tr><td><code>download_rhine_bulk_all.py</code></td><td>Downloads and caches bulk OSM infrastructure networks (waterway, rail) for the Rhine.</td></tr>
+            <tr><td><code>recalculate_capacities.py</code></td><td>Recalculates theoretical TEU/tonne capacities across GeoJSONs.</td></tr>
+            <tr><td><code>recalculate_cranes_14_point.py</code></td><td>Applies a hardcoded 14-point polynomial regression model across enriched terminals.</td></tr>
+            <tr><td><code>sync_terminal_data.py</code></td><td>Hardcodes generic mappings of capacity metrics against test GeoJSONs.</td></tr>
+        </table>
+
+        <h3>5. Temporary & Utility Scripts (<code>C:\tmp\</code>)</h3>
+        <p>These scripts were used for one-off data refinement or debugging:</p>
+        <ul>
+            <li><code>C:\tmp\refine_enriched_data_v2.py</code>: Script to deduct external rail lengths and recalculate total infrastructure.</li>
+            <li><code>C:\tmp\safe_swap.py</code>: Utility to replace locked GeoJSON files using retry logic.</li>
+            <li><code>C:\tmp\debug_rail_basgoed.py</code>: Diagnostic script for analyzing specific rail intersections (FIDs 7997, 22213).</li>
+        </ul>
+
+        <h2 id="project-structure">Project Structure</h2>
+        <pre><code>
+terminal_detector/
+├── terminal_detector/    # Core package
+│   ├── __init__.py
+│   ├── terminal_analyzer.py        # Orchestrator
+│   ├── osm_query.py                # Data fetching
+│   ├── geometry_processor.py       # Math & Geometry
+│   ├── visualizer.py               # Maps
+│   └── utils.py                    # Constants
+├── preprocessing/                  # Data Pipeline
+│   ├── clean_terminals.py          # Cleaning
+│   ├── enrich_terminals.py         # Enrichment orchestration
+│   ├── enrichment_utils.py         # Node loading, OSM queries, polygon fetching
+│   └── model_building.py           # ML Models
+├── postprocessing/                 # Clustering
+│   └── merge_terminals.py          # Merging
+├── analysis_helpers/               # Useful helper scripts
+│   ├── audit_matches.py
+│   ├── benchmark_infra.py
+│   ├── calculate_cranes.py
+│   ├── download_rhine_bulk_all.py
+│   ├── recalculate_capacities.py
+│   ├── recalculate_cranes_14_point.py
+│   └── sync_terminal_data.py
+├── examples/                       # Usage scripts
+│   ├── enrich_terminals_example.py
+│   └── enrich_from_nodes_example.py  # Node geodata input demo
+├── tests/                          # Unit tests
+│   ├── test_enrichment_utils.py    # Node loading, fallback, queries
+│   └── ...
+├── requirements.txt
+└── documentation.html
+</code></pre>
+
+        <h2 id="dependencies">Dependencies</h2>
+        <p>Defined in <code>requirements.txt</code>:</p>
+        <ul>
+            <li><code>geopandas</code>, <code>shapely</code>, <code>fiona</code> (Geospatial)</li>
+            <li><code>folium</code>, <code>matplotlib</code> (Visualization)</li>
+            <li><code>pandas</code>, <code>numpy</code> (Data)</li>
+            <li><code>scikit-learn</code>, <code>scipy</code> (Modeling)</li>
+            <li><code>requests</code> (API)</li>
+            <li><code>pytest</code> (Testing)</li>
+        </ul>
+
+        <h2 id="testing">Testing</h2>
+        <p>Run the test suite using pytest:</p>
+        <pre><code>pytest tests/</code></pre>
+
+        <h2 id="limitations">Limitations</h2>
+        <div class="warning">
+            <strong>OSM Data Quality</strong>
+            <p>The tool relies on OpenStreetMap tags. Incomplete or mis-tagged terminals may be missed or misclassified.
+            </p>
+        </div>
+        <div class="note">
+            <strong>Geometric Assumptions</strong>
+            <p>
+                Infrastructure intersection uses a simplified straight-line buffer approach.
+                Complex geometries (e.g. curved quays) are approximated.
+            </p>
+        </div>
+
+        <hr style="margin-top:60px;">
+
+        <p style="text-align:center; color:#94a3b8; font-size:0.85rem; margin-top:20px;">
+            Container Terminal Detector &mdash; Documentation
+        </p>
+
+    </main>
+</body>
+
+</html>

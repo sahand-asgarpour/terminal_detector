@@ -1,0 +1,20 @@
+# Virtual environment
+terminal_detector_venv/
+
+# Model training and run outputs
+model_runs/
+model_building/
+model/
+
+# Python cache folders
+__pycache__/
+.pytest_cache/
+
+# Example folders you don't want in repo
+examples/
+
+# OS and IDE files (good practice)
+.DS_Store
+.idea/
+.vscode/
+``
